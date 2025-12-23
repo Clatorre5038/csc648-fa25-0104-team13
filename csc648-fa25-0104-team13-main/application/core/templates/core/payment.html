@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+{% block title %}Payment – GatorXchange{% endblock %}
+
+{% block content %}
+<div class="ml-6 mt-4">
+  <button onclick="window.history.back()" class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+    ← Back
+  </button>
+</div>
+<div class="max-w-2xl mx-auto bg-white p-8 mt-10 rounded-lg shadow-md">
+  <h1 class="text-2xl font-bold text-purple-700 mb-6">Payment for {{ listing.title }}</h1>
+
+  <p class="mb-2"><strong>Price:</strong> ${{ listing.price }}</p>
+  <p class="mb-6"><strong>Seller:</strong> {{ listing.seller.username }} ({{ listing.seller.email }})</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% if error %}
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <label class="block font-medium mb-2">Select Payment Method:</label>
+    <div class="space-y-3 mb-4">
+      <label><input type="radio" name="payment_method" value="Cash" required> Cash</label><br>
+      <label><input type="radio" name="payment_method" value="Gator Points"> Gator Points</label><br>
+      <label><input type="radio" name="payment_method" value="Split"> Split (Cash + Gator Points)</label>
+    </div>
+
+    <p class="mt-4 font-medium">You currently have: <span class="text-purple-700 font-bold">{{ buyer_points }}</span>
+      Gator Points</p>
+
+    <div id="split-input-container" class="mt-4 hidden">
+      <label for="gator_points" class="block text-sm font-medium text-gray-700">Gator Points to Use (if Split):</label>
+      <input type="number" name="gator_points" id="gator_points"
+        class="w-full px-4 py-2 border border-gray-300 rounded-md" min="0" max="{{ buyer_points }}" value="0">
+      <p id="error-msg" class="text-red-600 text-sm mt-1 hidden">Not enough Gator Points.</p>
+    </div>
+
+    <button type="submit"
+      class="mt-6 bg-violet-500 text-black font-semibold px-6 py-2 rounded hover:bg-yellow-300 hover:text-black transition duration-200">
+      Confirm Payment
+    </button>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const radios = document.querySelectorAll('input[name="payment_method"]');
+    const splitInputContainer = document.getElementById('split-input-container');
+    const gatorInput = document.getElementById('gator_points');
+    const errorMsg = document.getElementById('error-msg');
+    const maxPoints = parseFloat("{{ buyer_points|default:0 }}");
+
+    function toggleSplitInput() {
+      const selected = document.querySelector('input[name="payment_method"]:checked');
+      if (selected && selected.value === "Split") {
+        splitInputContainer.classList.remove('hidden');
+      } else {
+        splitInputContainer.classList.add('hidden');
+        errorMsg.classList.add('hidden');
+      }
+    }
+
+    function validatePoints() {
+      const entered = parseFloat(gatorInput.value);
+      if (entered > maxPoints) {
+        errorMsg.classList.remove('hidden');
+      } else {
+        errorMsg.classList.add('hidden');
+      }
+    }
+
+    function validateForm() {
+      const selected = document.querySelector('input[name="payment_method"]:checked');
+      if (selected && selected.value === "Split") {
+        const entered = parseFloat(gatorInput.value);
+        if (entered > maxPoints) {
+          alert("Not enough Gator Points.");
+          return false;
+        }
+      }
+      return true;
+    }
+
+    radios.forEach(r => r.addEventListener('change', toggleSplitInput));
+    gatorInput.addEventListener('input', validatePoints);
+
+    toggleSplitInput(); // initialize on load
+    window.validateForm = validateForm; // expose for form onsubmit
+  });
+</script>
+{% endblock %}

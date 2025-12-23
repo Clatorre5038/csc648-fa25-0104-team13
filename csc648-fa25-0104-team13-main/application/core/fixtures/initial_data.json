@@ -1,0 +1,63 @@
+[
+    {
+      "model": "main.category",
+      "pk": 1,
+      "fields": {
+        "name": "Electronics"
+      }
+    },
+    {
+      "model": "main.category",
+      "pk": 2,
+      "fields": {
+        "name": "Furniture"
+      }
+    },
+    {
+      "model": "main.category",
+      "pk": 3,
+      "fields": {
+        "name": "Dorm Essentials"
+      }
+    },
+    {
+      "model": "main.listing",
+      "pk": 1,
+      "fields": {
+        "title": "Laptop",
+        "description": "A well-maintained laptop in excellent condition.",
+        "price": "550.00",
+        "date_listed": "2025-03-25T12:00:00",
+        "category": 1,
+        "image_url": "http://example.com/images/laptop.jpg",
+        "thumbnail_url": "http://example.com/images/laptop_thumb.jpg"
+      }
+    },
+    {
+      "model": "main.listing",
+      "pk": 2,
+      "fields": {
+        "title": "Office Chair",
+        "description": "A comfortable office chair in great condition.",
+        "price": "75.00",
+        "date_listed": "2025-03-25T12:00:00",
+        "category": 2,
+        "image_url": "http://example.com/images/chair.jpg",
+        "thumbnail_url": "http://example.com/images/chair_thumb.jpg"
+      }
+    },
+    {
+      "model": "main.listing",
+      "pk": 3,
+      "fields": {
+        "title": "Desk Lamp",
+        "description": "A desk lamp perfect for your dorm room.",
+        "price": "15.00",
+        "date_listed": "2025-03-25T12:00:00",
+        "category": 3,
+        "image_url": "http://example.com/images/lamp.jpg",
+        "thumbnail_url": "http://example.com/images/lamp_thumb.jpg"
+      }
+    }
+  ]
+  

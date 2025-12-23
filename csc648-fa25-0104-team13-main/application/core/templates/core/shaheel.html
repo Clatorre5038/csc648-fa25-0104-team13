@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaheel Singh - About Me</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+</head>
+
+<body>
+
+    <!--BACKGROUND IMAGE: -->
+    <div class="relative mx-auto">
+        <div class="absolute w-full h-[1080px] overflow-hidden">
+            <!--Photo Credit: Shaheel Singh-->
+            <img src="{% static 'images/sfsublossom.JPG' %}" alt="cherryblossomsfsu" class="">
+        </div>
+    </div>
+    
+      <div class="relative max-w-3xl mx-auto py-10 px-8 flex items-center justify-center">
+        <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-md">
+
+    <h1 class="text-3xl font-bold text-center text-purple-700 mb-6">Shaheel Singh</h1>
+    <h2 class="text-2xl font-bold text-center text-purple-600 mb-6">Front End Lead/Developer</h2>
+
+    <img src="{% static 'images/shaheel1.JPG' %}" alt="Shaheel Singh" width="300" class="mx-auto">
+    
+    <p class="text-center mt-2">    
+        <div>Hello everyone! I am Shaheel, and am the front end lead for this project.</div>
+
+        <div>I am a graduating double major in Comparative World Literature and Computer Science (and minoring in Video Game Studies)</div> 
+        <div>I hope to someday work in a front end or design position, otherwise, I would love to work in archival or preservation of media.</div>
+        
+    </p>
+
+
+    <p class="text-center mt-2">
+        <a href="{% url 'home' %}" class="text-indigo-600 hover:underline">Back to Home</a>
+    </p>
+
+    </div></div>
+
+</body>
+
+</html>

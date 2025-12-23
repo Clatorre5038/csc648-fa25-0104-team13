@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <title>{% block title %}GatorXchange{% endblock %}</title>
+
+  {% block head %}
+  <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+  <link href="{% static 'css/output.css' %}" rel="stylesheet">
+  {% endblock %}
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-09M2MR8B9F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-09M2MR8B9F');
+  </script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+  <div class="flex-grow">
+
+    <!-- Disclaimer Banner -->
+    <div class="bg-yellow-100 border-b border-yellow-300 text-center text-sm text-gray-800 py-2 px-4">
+      ⚠️ <span class="font-semibold">Disclaimer:</span> This website is a student project for <strong>CSC 648: Software Engineering</strong> at <strong>San Francisco State University</strong>, supervised by <strong>Professor Anthony Souza</strong>. It is not a real e-commerce platform.
+    </div>
+    <!-- NAVBAR -->
+    <nav class="relative bg-sfsupurple py-8 px-4 flex rounded flex-col" style="z-index: 100;">
+      <ul class="flex flex-wrap items-center justify-evenly gap-2">
+
+        <!-- Home Button -->
+        <li>
+          <a href="{% url 'home' %}"
+            class="bg-violet-500 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black">Home</a>
+        </li>
+
+        <!-- Search Form -->
+        <li class="flex-grow max-w-2xl">
+          <form id="search-form" method="get" action="{% url 'search_results' %}" class="flex gap-2 w-full">
+            <select name="category" class="bg-gray-100 px-2 rounded">
+              <option value="">Select Category</option>
+              {% for cat in categories %}
+              <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+            <div class="relative w-full">
+              <input type="text" name="q" placeholder="Search for items..."
+                id="search-input"
+                class="bg-white border px-4 py-2 rounded w-full"
+                value="{{ request.GET.q }}"
+                maxlength="40"
+                autocomplete="off"
+                onfocus="document.getElementById('history-box')?.classList.remove('hidden')"
+                onblur="setTimeout(() => document.getElementById('history-box')?.classList.add('hidden'), 150)">
+              
+              {% if search_history %}
+              <ul id="history-box" class="hidden absolute bg-white border border-gray-300 mt-1 rounded shadow z-50 w-full text-sm">
+                {% for item in search_history %}
+                  <li>
+                    <a href="{% url 'search_results' %}?q={{ item }}"
+                       class="block px-4 py-2 hover:bg-purple-100">
+                      {{ item }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+            <button type="submit" class="bg-violet-500 rounded hover:bg-yellow-300 hover:text-black px-4">
+              <img class="h-6 w-9 scale-x-[-1]" src="{% static 'images/searchicon.JPG' %}" alt="search">
+            </button>
+          </form>
+        </li>
+
+        <!-- Lost & Found -->
+        <li>
+          <a href="{% url 'lost_found' %}"
+            class="bg-violet-500 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black">Lost and Found</a>
+        </li>
+
+        <!-- Add Listing (Authenticated Users) -->
+        {% if user.is_authenticated %}
+        <li>
+          <a href="{% url 'add_listing' %}"
+            class="bg-violet-500 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black">Add Listings</a>
+        </li>
+        {% endif %}
+
+        <!-- Account Dropdown -->
+        <li class="relative" x-data="{ open: false }">
+          <button @click="open = !open"
+            class="bg-violet-500 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black flex items-center gap-2">
+            Account
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform" :class="{ 'rotate-180': open }"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div x-show="open" @click.away="open = false"
+            class="absolute right-0 mt-2 w-48 bg-violet-500 rounded-md shadow-lg transition-all z-50">
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}"
+              class="block px-4 py-3 text-white hover:bg-yellow-300 hover:text-black">Profile</a>
+            <a href="{% url 'message_home' %}"
+              class="block px-4 py-3 text-white hover:bg-yellow-300 hover:text-black">Messages</a>
+            <a href="{% url 'logout' %}"
+              class="block px-4 py-3 text-white hover:bg-yellow-300 hover:text-black rounded-b-md">Logout</a>
+            {% else %}
+            <a href="{% url 'login' %}"
+              class="block px-4 py-3 text-white hover:bg-yellow-300 hover:text-black rounded-md">Login</a>
+            {% endif %}
+          </div>
+        </li>
+
+      </ul>
+    </nav>
+
+    <main>
+      {% block back_button %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+  <!-- FOOTER -->
+  <footer class="w-full bg-sfsupurple py-6 mt-10">
+    <div class="flex justify-center">
+      <a href="{% url 'aboutus' %}"
+        class="bg-violet-500 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black">
+        About Us
+      </a>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

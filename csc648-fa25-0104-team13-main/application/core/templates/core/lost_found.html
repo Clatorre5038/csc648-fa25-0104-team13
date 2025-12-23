@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Lost & Found – GatorXchange{% endblock %}
+
+{% block content %}
+<div class="ml-6 mt-4">
+  <button onclick="window.history.back()" class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+    ← Back
+  </button>
+</div>
+
+<div class="relative flex flex-row justify-start px-4 py-8 bg-gray-100 space-x-8">
+
+  <!-- Form on the left -->
+  <div class="w-1/4 bg-white shadow-md rounded-lg p-6">
+    <h1 class="text-2xl font-bold text-purple-700 mb-6 text-center">📦 Report Found Item</h1>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+
+      <b class="text-red-700 text-sm">Required fields are marked with an asterisk.</b>
+
+      <div>
+        <label class="block font-medium text-gray-700 mb-1"><b class="text-red-700">*</b> Item name:</label>
+        <input type="text" name="item_name" class="w-full p-2 border rounded" required>
+      </div>
+
+      <div>
+        <label class="block font-medium text-gray-700 mb-1"><b class="text-red-700">*</b> Item description:</label>
+        <textarea name="item_description" class="w-full p-2 border rounded" required></textarea>
+      </div>
+
+      <div>
+        <label class="block font-medium text-gray-700 mb-1"><b class="text-red-700">*</b> Found date:</label>
+        {{ form.found_date }}
+          {% if form.found_date.errors %}
+            <p class="text-sm text-red-600 mt-1">{{ form.found_date.errors.0 }}</p>
+          {% endif %}
+      </div>
+
+      <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+        Submit
+      </button>
+    </form>
+  </div>
+
+  <!-- Items on the right -->
+  <div class="flex-grow flex flex-col space-y-6">
+
+    {% if found_items %}
+      <p class="text-gray-700 text-center mb-4">{{ found_items|length }} item{{ found_items|length|pluralize }}</p>
+      <div class="space-y-6">
+        {% for item in found_items %}
+          <div class="border border-gray-300 rounded-md p-5 shadow-sm bg-gray-50 flex gap-4">
+            
+            <!-- Placeholder Image -->
+            <!-- <div class="w-32 h-32 bg-gray-200 rounded-md flex items-center justify-center text-gray-500 text-sm">
+              Image
+            </div> -->
+
+            <!-- Found item details -->
+            <div class="flex flex-col">
+              <h2 class="text-xl font-semibold text-purple-800">
+                {{ item.item_name }}
+              </h2>
+              <p>{{ item.item_description }}</p>
+              <p><strong>Found Date:</strong> {{ item.found_date|date:"M j, Y" }}</p>
+              <p><strong>Contact Email:</strong> {{ item.posted_by_user.email }}</p>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-gray-500">No items reported yet.</p>
+    {% endif %}
+
+  </div>
+
+</div>
+
+{% endblock %}

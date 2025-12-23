@@ -1,0 +1,162 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Transaction Summary{% endblock %}
+
+{% block content %}
+
+<div class="ml-6 mt-4">
+  <button onclick="window.history.back()"
+    class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+    ← Back
+  </button>
+</div>
+
+<div class="min-h-[70vh] flex justify-center items-start px-6 py-10 bg-gray-100">
+  <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-3xl">
+    <h1 class="text-2xl font-bold text-purple-700 mb-6">Transaction Summary</h1>
+
+    <!-- Item -->
+    <div class="mb-6">
+      <h2 class="text-lg font-semibold text-gray-800">{{ listing.title }}</h2>
+
+      {% if thumbnail %}
+        <img src="{{ thumbnail.thumbnail.url }}" alt="Thumbnail image" class="w-48 h-48 object-cover rounded mb-4 shadow">
+      {% endif %}
+
+
+      <p class="text-sm text-gray-600">{{ listing.description }}</p>
+      <p class="text-sm text-gray-600"><span class="font-semibold">Category:</span> {{ listing.category }}</p>
+      <p class="text-sm text-gray-600"><span class="font-semibold">Condition:</span> {{ listing.condition }}</p>
+    </div>
+
+
+    <!-- Payment Info -->
+    <div class="mb-6">
+      <h2 class="text-lg font-semibold text-purple-700">Payment Details</h2>
+      <p><span class="font-semibold">Total Price:</span> ${{ transaction.total_price }}</p>
+      <p><span class="font-semibold">Paid by Gator Points:</span> {{ transaction.paid_by_points }}</p>
+      <p><span class="font-semibold">Paid by Cash:</span> ${{ transaction.paid_by_cash }}</p>
+      <p><span class="font-semibold">Payment Method:</span> {{ transaction.payment_method }}</p>
+      <p><span class="font-semibold">Transaction Date:</span> {{ transaction.transaction_date|date:"F j, Y, g:i a" }}
+      </p>
+      <p><span class="font-semibold">Status:</span> {{ transaction.transaction_status }}</p>
+    </div>
+
+    <!-- Seller/Buyer Info -->
+    {# Transaction participants info #}
+    <div class="mb-6">
+      {% if request.user == transaction.seller %}
+        <h2 class="text-lg font-semibold text-purple-700">Buyer Info</h2>
+        <p><span class="font-semibold">Username:</span>
+          <a href="{% url 'public_profile' transaction.buyer.id %}" class="text-indigo-600 hover:underline">
+            {{ transaction.buyer.username }}
+          </a>
+        </p>
+        <p><span class="font-semibold">Full Name:</span> {{ transaction.buyer.get_full_name }}</p>
+        <p><span class="font-semibold">Email:</span> {{ transaction.buyer.email }}</p>
+      {% else %}
+        <h2 class="text-lg font-semibold text-purple-700">Seller Info</h2>
+        <p><span class="font-semibold">Username:</span>
+          <a href="{% url 'public_profile' transaction.seller.id %}" class="text-indigo-600 hover:underline">
+            {{ transaction.seller.username }}
+          </a>
+        </p>
+        <p><span class="font-semibold">Full Name:</span> {{ transaction.seller.get_full_name }}</p>
+        <p><span class="font-semibold">Email:</span> {{ transaction.seller.email }}</p>
+      {% endif %}
+    </div>
+
+
+    {# — SHOW BUYER’S REVIEW TO THE SELLER — #}
+    {% if request.user == transaction.seller and review %}
+      <hr class="my-6">
+      <h2 class="text-xl font-semibold text-purple-700 mb-2">Review from Buyer</h2>
+      <p><span class="font-semibold">Rating:</span> {{ review.rating }} / 5</p>
+      {% if review.comment %}
+        <p class="italic text-gray-600 mt-1">"{{ review.comment }}"</p>
+      {% endif %}
+    {% endif %}
+
+    <!-- Leave a Review -->
+    {% if request.user == transaction.buyer and transaction.is_picked_up %}
+    <hr class="my-8">
+    {% if not review %}
+    <h2 class="text-xl font-semibold text-purple-700 mb-4">Leave a Review</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Star Rating -->
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+        <div id="star-rating" class="flex space-x-1 text-2xl">
+          <span class="star text-gray-300 cursor-pointer" data-value="1">&#9733;</span>
+          <span class="star text-gray-300 cursor-pointer" data-value="2">&#9733;</span>
+          <span class="star text-gray-300 cursor-pointer" data-value="3">&#9733;</span>
+          <span class="star text-gray-300 cursor-pointer" data-value="4">&#9733;</span>
+          <span class="star text-gray-300 cursor-pointer" data-value="5">&#9733;</span>
+        </div>
+        <input type="hidden" name="rating" id="rating-input" value="">
+      </div>
+
+
+      <!-- Comment -->
+      <div class="mb-4">
+        <label for="id_comment" class="block text-sm font-medium text-gray-700">Comment</label>
+        <textarea name="comment" rows="3"
+          class="w-full border border-gray-300 rounded p-2 focus:outline focus:ring-2 focus:ring-purple-500"
+          placeholder="Optional comment...">{{ form.comment.value|default_if_none:'' }}</textarea>
+      </div>
+
+      <button type="submit"
+        class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-yellow-300 hover:text-black transition">
+        Submit Review
+      </button>
+    </form>
+    {% else %}
+    <h2 class="text-xl font-semibold text-purple-700 mb-4">Your Review</h2>
+    <p><span class="font-semibold">Rating:</span> {{ review.rating }} Stars</p>
+    {% if review.comment %}
+    <p><span class="font-semibold">Comment:</span> {{ review.comment }}</p>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating-input');
+
+    function highlight(index) {
+      stars.forEach((star, i) => {
+        star.classList.remove('text-yellow-400');
+        star.classList.remove('text-gray-300');
+        star.classList.add(i <= index ? 'text-yellow-400' : 'text-gray-300');
+      });
+    }
+
+    function getRating() {
+      return parseInt(ratingInput.value || 0);
+    }
+
+    stars.forEach((star, i) => {
+      star.addEventListener('click', () => {
+        ratingInput.value = i + 1;
+        highlight(i);
+      });
+
+      star.addEventListener('mouseover', () => highlight(i));
+      star.addEventListener('mouseout', () => highlight(getRating() - 1));
+    });
+
+    // If there's a value already, preload highlight
+    if (ratingInput.value) {
+      highlight(getRating() - 1);
+    }
+  });
+</script>
+{% endblock %}

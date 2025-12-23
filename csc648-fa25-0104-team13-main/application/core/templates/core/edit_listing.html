@@ -1,0 +1,145 @@
+{% extends 'core/base.html' %}
+{% block title %}Edit Listing – GatorXchange{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-6 pb-10 rounded-lg shadow-md mt-6">
+  <h1 class="text-3xl font-bold text-purple-700 mb-6">Edit Your Listing</h1>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Title -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Title</label>
+      <input type="text" name="title"
+             value="{{ form.title.value|default_if_none:'' }}"
+             class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Description</label>
+      <textarea name="description" rows="4"
+                class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500">{{ form.description.value|default_if_none:'' }}</textarea>
+    </div>
+
+    <!-- Category -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Category</label>
+      <select name="category"
+              class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        {% for value, label in form.fields.category.choices %}
+          <option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Condition -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Condition</label>
+      <select name="condition"
+              class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        {% for value, label in form.fields.condition.choices %}
+          <option value="{{ value }}" {% if form.condition.value == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Tags -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Tags</label>
+      <input type="text" name="tags"
+             value="{{ form.tags.value|default_if_none:'' }}"
+             class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    </div>
+
+    <!-- Price -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Price</label>
+      <input type="number" step="0.01" name="price"
+             value="{{ form.price.value|default_if_none:'' }}"
+             class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    </div>
+
+    <!-- Current Images -->
+    {% if listing.images.all %}
+      <div>
+        <label class="block text-purple-700 font-medium mb-1">Current Images</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {% for image in listing.images.all %}
+          <div class="relative" id="image-wrapper-{{ image.id }}">
+            <img src="{{ image.original.url }}"
+                 class="w-full h-32 object-cover rounded border shadow">
+            <button type="button"
+                class="absolute top-1 right-1 bg-red-500 text-black rounded-full w-6 h-6 flex items-center justify-center text-xs shadow transition appearance-none"
+                onclick="removeImage(this, '{{ image.id }}')">
+              ✕
+            </button>
+            <input type="checkbox" name="delete_images" value="{{ image.id }}" class="hidden">
+          </div>          
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Upload New Images -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Upload New Images</label>
+      <input type="file" name="images" multiple accept="image/*"
+             class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    </div>
+
+    <!-- Thumbnail Selector -->
+    <div>
+      <label class="block text-purple-700 font-medium mb-1">Select Thumbnail</label>
+      <select name="thumbnail_image_id"
+              class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        {% for image in listing.images.all %}
+          <option value="{{ image.id }}" {% if image.is_thumbnail %}selected{% endif %}>
+            Image {{ forloop.counter }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Save / Cancel Buttons -->
+    <div class="flex gap-4">
+      <button type="submit"
+              class="bg-purple-600 text-white py-2 px-6 rounded hover:bg-yellow-300 hover:text-black transition">
+        Save Changes
+      </button>
+      <a href="{% url 'listing_detail' listing.id %}"
+         class="bg-gray-300 text-black py-2 px-6 rounded hover:bg-gray-400 transition">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function removeImage(button, imageId) {
+    const wrapper = document.getElementById('image-wrapper-' + imageId);
+    const checkbox = wrapper.querySelector(`input[type="checkbox"][value="${imageId}"]`);
+
+    if (checkbox) {
+      checkbox.checked = true;
+      wrapper.classList.add('opacity-50');
+
+      // Remove the corresponding option in the thumbnail dropdown
+      const thumbSelect = document.querySelector('select[name="thumbnail_image_id"]');
+      const option = thumbSelect.querySelector(`option[value="${imageId}"]`);
+      if (option) option.remove();
+
+      setTimeout(() => {
+        wrapper.style.display = 'none';
+      }, 200);
+    }
+  }
+</script>
+
+
+{% endblock %}

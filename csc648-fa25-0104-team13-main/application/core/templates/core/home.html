@@ -1,0 +1,120 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Home – GatorXchange{% endblock %}
+
+{% block head %}
+  {{ block.super }}
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+    .welcome-message {
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      font-size: 2.5rem;
+      color: #463077;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      margin: 2rem 0;
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feature-card {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      background-color: rgba(255, 255, 255, 0.85);
+      width: 280px;
+      min-height: 300px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      animation: floatIn 1s ease-out;
+    }
+
+    .feature-card img {
+      height: 250px; 
+    }
+
+    .feature-card:hover {
+      transform: rotate(-2deg) scale(1.05);
+    }
+    @keyframes floatIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<!-- White background base -->
+<div class="fixed inset-0 bg-white -z-20"></div>
+
+<!-- Centered background image container -->
+<div class="fixed inset-0 -z-10 flex items-center justify-center">
+  <img src="{% static 'images/homepagebg.png' %}" alt="GatorXchange Logo" 
+       class="w-[600px] h-auto opacity-20 object-contain">
+</div>
+
+<!-- Main content wrapper -->
+<div class="relative z-10 w-full h-screen">
+  <!-- Feature cards will be injected here -->
+  <div id="featured-listings" class="absolute inset-0 pointer-events-none"></div>
+  <div class="welcome-message absolute top-[28rem] left-1/2 transform -translate-x-1/2 w-full" style="color: #C99700; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
+    Welcome to GatorXchange<br>
+    <span style="color: #463077; font-size: 1.25rem">
+      Your Trusted Marketplace on campus for students and faculty
+    </span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script>
+    // Keep the original JavaScript unchanged
+    let originalListings = [];
+
+    async function loadFeatured() {
+      try {
+        const response = await fetch("{% url 'api_featured_listings' %}");
+        const listings = await response.json();
+        originalListings = listings;
+        renderCards(listings);
+      } catch (err) {
+        console.error("Failed to load featured listings:", err);
+      }
+    }
+
+    function renderCards(listings) {
+      const container = document.getElementById('featured-listings');
+      if (!container) return;
+
+      const positions = [
+        'top-4 left-4',
+        'top-4 right-4',
+        'bottom-4 left-4',
+        'bottom-4 right-4'
+      ];
+
+      listings.slice(0, 4).forEach((listing, index) => {
+        const card = document.createElement('a');
+        card.href = `/listing/${listing.id}/`;
+        card.className = `feature-card absolute ${positions[index]} pointer-events-auto overflow-hidden`;
+
+        card.innerHTML = `
+          <img src="${listing.thumbnail_url}" alt="${listing.title}" class="w-full h-36 object-cover">
+          <div class="p-3">
+            <h3 class="text-base font-bold text-purple-700 mb-1">${listing.title}</h3>
+            <p class="text-gray-700 font-semibold text-sm">$${listing.price}</p>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFeatured);
+  </script>
+{% endblock %}

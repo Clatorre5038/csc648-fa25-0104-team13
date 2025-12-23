@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ seller.username }}'s Profile – GatorXchange{% endblock %}
+
+{% block content %}
+<div class="ml-6 mt-4">
+    <button onclick="window.history.back()"
+        class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+        ← Back
+    </button>
+</div>
+
+<div class="relative [75vh] flex flex-row justify-center justify-start px-4 py-8 bg-gray-100 space-y-10">
+
+    <!-- Public User Info -->
+    <div class="bg-white shadow-md rounded-lg p-8 w-1/4 max-w-2xl float-right">
+        <h1 class="text-3xl font-bold text-center text-purple-700 mb-6">{{ seller.username }}</h1>
+        <div class="flex justify-center mb-6">
+            {% if seller.profile_picture_path %}
+                <img src="{{ seller.profile_picture_path.url }}" alt="Profile Picture"
+                    class="w-32 h-32 rounded-full border-4 border-purple-500 shadow object-cover">
+            {% else %}
+                <div class="w-32 h-32 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-sm shadow">
+                    No Pic
+                </div>
+            {% endif %}
+        </div>
+        <div class="space-y-3 text-center text-lg text-gray-800">
+            <p><span class="font-semibold">Email:</span> {{ seller.email }}</p>
+            <p><span class="font-semibold">Account Type:</span> {{ seller.account_type }}</p>
+            <p><span class="font-semibold">Bio:</span> {{ seller.bio|default:"No bio yet." }}</p>
+
+            {% if cumulative_rating %}
+            <div class="mt-4 flex justify-center text-lg font-semibold text-purple-700 items-center gap-1">
+                <span class="text-yellow-500 text-xl">⭐</span>
+                <span>Rating: {{ cumulative_rating }} / 5</span>
+            </div>
+            {% else %}
+            <div class="mt-2 text-sm text-gray-500 italic">
+                No reviews yet.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Active Listings -->
+    <div class="relative [75vh] flex flex-col w-full max-w-2xl justify-start space-y-2 px-4 py-8">
+        <div class="bg-white shadow-md rounded-lg p-6 w-full max-w-4xl flex flex-col">
+            <h2 class="text-xl font-bold text-purple-700 mb-4">Active Listings</h2>
+            {% if listings %}
+                <ul class="space-y-3">
+                    {% for listing in listings %}
+                    <li class="flex justify-between items-center p-4 bg-gray-100 rounded hover:bg-gray-200">
+                        <a href="{% url 'listing_detail' listing.id %}"
+                           class="font-semibold text-black-700 hover:underline">
+                            {{ listing.title }}
+                        </a>
+                        <p class="text-sm text-gray-600">${{ listing.price }}</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-center text-gray-500 italic">No active listings from this user.</p>
+            {% endif %}
+        </div>
+
+        <!-- Reviews -->
+        <div class="bg-white shadow-md rounded-lg p-6 w-full max-w-4xl">
+            <h2 class="text-xl font-bold text-purple-700 mb-4">Reviews</h2>
+            {% if reviews %}
+                <ul class="space-y-3">
+                    {% for review in reviews %}
+                    <li class="border p-4 rounded bg-gray-50">
+                        <p><span class="font-semibold">Rating:</span> {{ review.rating }} / 5</p>
+                        {% if review.comment %}
+                        <p><span class="font-semibold">Comment:</span> {{ review.comment }}</p>
+                        {% endif %}
+                        <p class="text-sm text-gray-500 italic">— {{ review.reviewer.username }}</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-center text-gray-500 italic">No reviews yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

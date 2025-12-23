@@ -1,0 +1,119 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Search Results – GatorXchange{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center px-6 mt-4">
+  <!-- Back Button -->
+  <button onclick="window.history.back()"
+    class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+    ← Back
+  </button>
+
+  <!-- Result Count -->
+  <p class="bg-purple-600 text-white px-6 py-3 rounded-full">
+    {{ listings|length }} result{{ listings|length|pluralize }}
+  </p>
+</div>
+
+
+<div class="flex w-full px-4 py-8 bg-gray-100 gap-8">
+
+  <!-- Filter Sidebar -->
+  <div class="w-[240px] flex-shrink-0 bg-white shadow-md rounded-lg p-6">
+    <form method="get" action="{% url 'search_results' %}" class="space-y-4">
+
+      <!-- Category -->
+      <select name="category"
+        class="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          {% if request.GET.category == cat %}
+            <option value="{{ cat }}" selected>{{ cat }}</option>
+          {% else %}
+            <option value="{{ cat }}">{{ cat }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+
+      <!-- price range options -->
+      <select name="price_range"
+        class="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600">
+        <option value="">All Prices</option>
+        <option value="0-50" {% if request.GET.price_range == "0-50" %}selected{% endif %}>$0 – $50</option>
+        <option value="50-200" {% if request.GET.price_range == "50-200" %}selected{% endif %}>$50 – $200</option>
+        <option value="200-500" {% if request.GET.price_range == "200-500" %}selected{% endif %}>$200 – $500</option>
+        <option value="500+" {% if request.GET.price_range == "500+" %}selected{% endif %}>$500+</option>
+      </select>
+
+      <!-- Condition -->
+      <select name="condition"
+        class="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600">
+        <option value="">Any Condition</option>
+        <option value="New" {% if request.GET.condition == "New" %}selected{% endif %}>New</option>
+        <option value="Slightly Used" {% if request.GET.condition == "Slightly Used" %}selected{% endif %}>Slightly Used</option>
+        <option value="Used" {% if request.GET.condition == "Used" %}selected{% endif %}>Used</option>
+      </select>
+
+      <!-- High to low/ low to high -->
+      <label for="sort_price" class="block text-sm font-medium text-gray-700">Sort by:</label>
+        <select name="sort_price" id="sort_price" class="border rounded p-2">
+          <option value="">Relevance</option>
+          <option value="asc" {% if request.GET.sort_price == "asc" %}selected{% endif %}>Price: Low to High</option>
+          <option value="desc" {% if request.GET.sort_price == "desc" %}selected{% endif %}>Price: High to Low</option>
+        </select>
+
+      <!-- Date Listed -->
+      <select name="date_range"
+        class="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600">
+        <option value="">Any Date</option>
+        <option value="1" {% if request.GET.date_range == "1" %}selected{% endif %}>Last 24 hours</option>
+        <option value="7" {% if request.GET.date_range == "7" %}selected{% endif %}>Last 7 days</option>
+        <option value="30" {% if request.GET.date_range == "30" %}selected{% endif %}>Last 30 days</option>
+      </select>
+
+      <button type="submit"
+              class="w-full bg-purple-600 text-white py-2 rounded hover:bg-purple-700 transition">
+        Apply Filters
+      </button>
+    </form>
+  </div>
+
+  <!-- Listings -->
+  <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+    {% if listings %}
+      
+
+      {% for listing in listings %}
+        <div class="border border-gray-300 rounded-md p-4 shadow-sm bg-white flex gap-4 items-center">
+          {% for img in listing.images.all %}
+            {% if img.is_thumbnail and img.thumbnail %}
+              <img
+                src="{{ img.thumbnail.url }}"
+                alt="Thumbnail for {{ listing.title }}"
+                class="w-28 h-28 object-cover rounded shadow"
+              >
+            {% endif %}
+          {% endfor %}
+
+          <div>
+            <h2 class="text-lg font-semibold text-purple-800">
+              <a href="{% url 'listing_detail' listing.id %}" class="hover:underline">
+                {{ listing.title }}
+              </a>
+            </h2>
+            <p><span class="font-medium">Price:</span> ${{ listing.price }}</p>
+            <p><span class="font-medium">Category:</span> {{ listing.category }}</p>
+            <p><span class="font-medium">Condition:</span> {{ listing.condition }}</p>
+            <p><span class="font-medium">Date Listed:</span> {{ listing.date_listed }}</p>
+          </div>
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <p class="text-center text-gray-500">No listings found matching your search.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

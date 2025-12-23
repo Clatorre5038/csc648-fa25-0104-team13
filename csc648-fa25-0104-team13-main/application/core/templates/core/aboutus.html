@@ -1,0 +1,64 @@
+{% load static %}
+<div class="absolute top-6 left-6 z-10">
+  <button onclick="window.history.back()" class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-yellow-300 hover:text-black transition">
+    ← Back
+  </button>
+</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About Our Team - GatorXchange</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+
+      <!--BACKGROUND IMAGE: -->
+      <div class="relative mx-auto">
+        <div class="absolute w-full h-[1000px] overflow-hidden">
+            <!--Photo Credit: Shaheel Singh-->
+            <img src="{% static 'images/sfsubluesky.JPG' %}" alt="cherryblossomsfsu" class="">
+        </div>
+    </div>
+  
+
+  <div class=" relative max-w-xl mx-auto py-10 px-6 bg-white shadow-md rounded-lg">
+    <h1 class="text-3xl font-bold text-purple-700 mb-6 text-center">
+      Meet the GatorXchange Team
+    </h1>
+
+    <div class="flex flex-col space-y-4 text-center">
+      <a href="{% url 'justin' %}">
+        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+          Justin Ho
+        </button>
+      </a>
+
+      <a href="{% url 'shaheel' %}">
+        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+          Shaheel Singh
+        </button>
+      </a>
+
+      <a href="{% url 'zinc' %}">
+        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+          Zinc Young
+        </button>
+      </a>
+
+      <a href="{% url 'christian' %}">
+        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+          Christian Latorre
+        </button>
+      </a>
+
+      <a href="{% url 'meet' %}">
+        <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded">
+          Meet Dobariya
+        </button>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

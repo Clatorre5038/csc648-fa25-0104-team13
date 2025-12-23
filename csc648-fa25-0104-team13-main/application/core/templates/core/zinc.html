@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        {% load static %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Zinc Young - About Me</title>
+        <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+        <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    </head>
+
+    <body class="bg-gray-100 text-gray-800 font-sans">
+
+        <!--BACKGROUND IMAGE: -->
+        <div class="relative mx-auto">
+            <div class="absolute w-full h-[1080px] overflow-hidden">
+                <!--Photo Credit: Shaheel Singh-->
+                <img src="{% static 'images/sfsublossom.JPG' %}" alt="cherryblossomsfsu" class="">
+            </div>
+        </div>
+
+        <div class="relative max-w-3xl mx-auto py-10 px-8 flex items-center justify-center">
+            <div class="bg-white shadow-md rounded-lg p-8 w-full max-w-md">
+
+            <h1  class="text-3xl font-bold text-center text-purple-700 mb-6">Zinc Young</h1>
+            <h2  class="text-2xl font-bold text-center text-purple-600 mb-6">Back End Developer</h2>
+
+            <img src="{% static 'images/zinc.png' %}" alt="Zinc Young" width="300" class="mx-auto">
+
+            <p class="text-center mt-2">
+                Nice to meet you, I am Zinc. <br>
+                No ambitions for myself, but I do strive to help people. <br>
+                I just hope that whatever I end up doing is helpful to people that needs it. <br>
+                You may treat me as a plain CSC student in the time being.
+            </p>
+
+            <p class="text-center mt-2">
+                <a href="{% url 'home' %}" class="text-indigo-600 hover:underline">Back to Home</a>
+            </p>
+
+            </div>
+        
+        </div>
+    </body>
+</html>
